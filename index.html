@@ -69,6 +69,9 @@
 <symbol id='i-share' viewBox='0 0 24 24'><path d='M12 15V3.5M7.5 8L12 3.5 16.5 8M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1'/></symbol>
 <symbol id='i-upload' viewBox='0 0 24 24'><path d='M12 4v11M7.5 8.5L12 4l4.5 4.5M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5'/></symbol>
 <symbol id='i-download' viewBox='0 0 24 24'><path d='M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5'/></symbol>
+<symbol id='i-gdrive' viewBox='0 0 24 24'><path d='M8.5 3.5h7l6 10.5-3.5 6h-12L2.5 14z'/><path d='M8.5 3.5L15 14.5M15.5 3.5L9 14.5M2.5 14h19'/></symbol>
+<symbol id='i-cloud' viewBox='0 0 24 24'><path d='M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.6 4.5 4.5 0 0 0 7 18.5z'/></symbol>
+<symbol id='i-file' viewBox='0 0 24 24'><path d='M6 3.5h8l4 4v13H6z'/><path d='M14 3.5v4h4'/></symbol>
 <symbol id='i-note' viewBox='0 0 24 24'><path d='M5 4h10l4 4v12H5z'/><path d='M15 4v4h4M8.5 12.5h7M8.5 16h5'/></symbol>
 </defs></svg>
 
@@ -174,7 +177,7 @@
       </div>
       <div class='sgc-backup' id='backup'>
         <svg class='ic bk-ic' aria-hidden='true'><use href='#i-note'/></svg>
-        <div class='bk-t'><b id='bk-title'>Notes stay on this device</b><span id='bk-sub'></span></div>
+        <div class='bk-t'><b id='bk-title'>Notes stay on this device</b><span id='bk-sub'></span><a href='#' id='bk-change' hidden>Change where backups go</a></div>
         <div class='bk-b'>
           <button type='button' class='sgc-btn primary rip' id='bk-save'><svg class='ic' aria-hidden='true'><use href='#i-upload'/></svg>Back up</button>
           <button type='button' class='sgc-btn rip' id='bk-load'><svg class='ic' aria-hidden='true'><use href='#i-download'/></svg>Import</button>
@@ -293,40 +296,28 @@
         <section class='hp-sec'>
           <h3><span class='hp-n'>2</span>Back up your notes</h3>
           <p class='hp-why'>Do this after adding notes. The box under <b>My accounts</b> turns blue when you have notes that aren&#8217;t backed up, and orange after 3 days.</p>
-          <ol data-dev='iphone'>
-            <li>Near the top, under <b>My accounts</b>, tap the blue <b>Back up</b> button.</li>
-            <li>A menu slides up. Tap <b>Save to Files</b>.</li>
-            <li>Choose <b>iCloud Drive</b>, then tap <b>Save</b>. Done.</li>
+          <ol>
+            <li>Under <b>My accounts</b>, tap the blue <b>Back up</b> button.</li>
+            <li>The first time, it asks where to save. Tap <b>Google Drive</b> (easiest).</li>
+            <li>Sign in to your Google account and tap <b>Allow</b>. You only do this once.</li>
+            <li>Done. From now on, <b>Back up</b> is one tap.</li>
           </ol>
-          <ol data-dev='android' hidden>
-            <li>Near the top, under <b>My accounts</b>, tap the blue <b>Back up</b> button.</li>
-            <li>A menu slides up. Tap <b>Drive</b> (Google Drive).</li>
-            <li>Tap <b>Save</b>. Done.</li>
-          </ol>
-          <ol data-dev='computer' hidden>
-            <li>Under <b>My accounts</b>, click <b>Back up</b>.</li>
-            <li>A file called <b>clinic-notes-backup-</b><i>(today&#8217;s date)</i> is saved in your <b>Downloads</b> folder.</li>
-            <li>To use it on your phone, put that file in <b>iCloud Drive</b> (drag it into iCloud Drive in Finder) or <b>Google Drive</b> (upload it at drive.google.com).</li>
-          </ol>
+          <details class='hp-more'><summary>Prefer iCloud Drive?</summary>
+            <ol data-dev='iphone'><li>Tap <b>Back up</b> and choose <b>iCloud Drive</b>.</li><li>Tap <b>Open save menu</b>, then <b>Save to Files</b>.</li><li>Tap <b>iCloud Drive</b>, then <b>Save</b>.</li></ol>
+            <ol data-dev='android' hidden><li>iCloud Drive isn&#8217;t on Android phones. Use <b>Google Drive</b> instead.</li></ol>
+            <ol data-dev='computer' hidden><li>Click <b>Back up</b> and choose <b>iCloud Drive</b>.</li><li>In Chrome or Edge: pick your iCloud Drive folder the first time. After that it saves there by itself.</li><li>In Safari: the file goes to <b>Downloads</b>. Drag it into <b>iCloud Drive</b> in Finder.</li></ol>
+          </details>
+          <p class='hp-why'>To change where backups go, tap <b>Change where backups go</b> under the Back up button.</p>
         </section>
 
         <section class='hp-sec'>
-          <h3><span class='hp-n'>3</span>Open your notes on another device</h3>
-          <ol data-dev='iphone'>
+          <h3><span class='hp-n'>3</span>Get your notes on another phone or computer</h3>
+          <ol>
             <li>On the other device, open this same website.</li>
             <li>Under <b>My accounts</b>, tap <b>Import</b>.</li>
-            <li>Tap <b>Browse</b>, open <b>iCloud Drive</b>, and tap the newest <b>clinic-notes-backup</b> file.</li>
+            <li>Tap <b>Google Drive</b> and sign in with the same Google account. Your notes appear.</li>
           </ol>
-          <ol data-dev='android' hidden>
-            <li>On the other device, open this same website.</li>
-            <li>Under <b>My accounts</b>, tap <b>Import</b>.</li>
-            <li>Open <b>Drive</b> (or <b>Downloads</b>) and tap the newest <b>clinic-notes-backup</b> file.</li>
-          </ol>
-          <ol data-dev='computer' hidden>
-            <li>On the other device, open this same website.</li>
-            <li>Under <b>My accounts</b>, click <b>Import</b>.</li>
-            <li>Choose the newest <b>clinic-notes-backup</b> file (check Downloads, iCloud Drive or Google Drive).</li>
-          </ol>
+          <p class='hp-why'>Used iCloud or a file instead? Tap <b>Import</b>, choose <b>iCloud Drive</b> or <b>Choose a file</b>, and pick the newest <b>clinic-notes-backup</b> file.</p>
           <p class='hp-why'>Notes already on that device are kept. If the same clinic has a note on both, the newer one is kept.</p>
         </section>
 
@@ -356,11 +347,38 @@
             <dt>I got a new phone, or my notes disappeared.</dt><dd>Open this website, tap <b>Import</b>, and choose your newest backup file.</dd>
             <dt>Can anyone else see my notes?</dt><dd>No. They are only on your device and in the backup files you save yourself.</dd>
             <dt>How often should I back up?</dt><dd>Whenever the box under My accounts turns blue, or at least once a week.</dd>
-            <dt>I have lots of backup files. Which one do I use?</dt><dd>The newest one. The date and time are in the file name.</dd>
+            <dt>Where is my backup in Google Drive?</dt><dd>Open Google Drive and look for <b>SG Clinics notes backup</b>. Each backup updates that one file.</dd>
+            <dt>I have lots of iCloud backup files. Which one do I use?</dt><dd>The newest one. The date and time are in the file name.</dd>
           </dl>
         </section>
 
         <button type='button' class='sgc-btn primary rip hp-show' id='help-tour'>Show me where these buttons are</button>
+        <p class='hp-why' style='text-align:center'><a href='privacy.html'>Privacy: how your notes are kept</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class='sgc-help sgc-pick' id='pick' hidden role='dialog' aria-modal='true' aria-labelledby='pick-title'>
+    <div class='sgc-help-scrim' id='pick-scrim'></div>
+    <div class='sgc-help-card'>
+      <div class='sgc-help-top'>
+        <h2 id='pick-title'>Where should we save your backup?</h2>
+        <button type='button' class='sgc-btn rip' id='pick-close'>Cancel</button>
+      </div>
+      <div class='sgc-help-body'>
+        <div id='pick-opts' class='pk-opts'>
+          <p class='hp-why' id='pick-sub'></p>
+          <button type='button' class='pk-opt rip' data-dest='gdrive'><svg class='ic pk-ic gd'><use href='#i-gdrive'/></svg><span><span class='pk-h'><b>Google Drive</b><em class='pk-rec'>Recommended</em></span><small id='pick-gd-sub'></small></span><svg class='ic pk-chev'><use href='#i-chevr'/></svg></button>
+          <button type='button' class='pk-opt rip' data-dest='icloud'><svg class='ic pk-ic ic2'><use href='#i-cloud'/></svg><span><b>iCloud Drive</b><small id='pick-ic-sub'></small></span><svg class='ic pk-chev'><use href='#i-chevr'/></svg></button>
+          <button type='button' class='pk-opt rip' data-dest='file'><svg class='ic pk-ic fl'><use href='#i-file'/></svg><span><b id='pick-fl-t'>Save a file myself</b><small id='pick-fl-sub'></small></span><svg class='ic pk-chev'><use href='#i-chevr'/></svg></button>
+          <p class='hp-why'>Your backup goes only to the place you pick. Nobody else can see it.</p>
+        </div>
+        <div id='pick-guide' class='pk-guide' hidden>
+          <p><b>Saving to iCloud Drive takes 3 taps:</b></p>
+          <ol id='pick-steps'></ol>
+          <button type='button' class='sgc-btn primary rip pk-go' id='pick-go'>Open save menu</button>
+          <button type='button' class='sgc-link-btn' id='pick-back'>Choose somewhere else</button>
+        </div>
       </div>
     </div>
   </div>
@@ -372,8 +390,8 @@
       <svg class='sgc-arrow up' id='arrow-up' viewBox='0 0 30 44' aria-hidden='true'><path d='M15 42V5M5 15L15 5l10 10'/></svg>
       <svg class='sgc-arrow down' id='arrow-down' viewBox='0 0 30 44' aria-hidden='true' hidden><path d='M15 42V5M5 15L15 5l10 10'/></svg>
       <div class='sgc-step' data-target='first-row'><span class='count'>1 of 3</span><h3><svg class='ic'><use href='#i-note'/></svg>Write a note</h3><p>Tap any clinic&#8217;s name. Scroll to the bottom of the card that opens and type in <b>My notes</b>. It saves by itself.</p></div>
-      <div class='sgc-step' data-target='bk-save' hidden><span class='count'>2 of 3</span><h3><svg class='ic'><use href='#i-upload'/></svg>Back up</h3><p>Tap <b>Back up</b> to make a copy of your notes. On a phone, choose <b>Save to Files</b> (iPhone) or <b>Drive</b> (Android).</p></div>
-      <div class='sgc-step' data-target='bk-load' hidden><span class='count'>3 of 3</span><h3><svg class='ic'><use href='#i-download'/></svg>Import on your other device</h3><p>On your other phone or computer, open this website, tap <b>Import</b> and pick the backup file. Your notes appear.</p></div>
+      <div class='sgc-step' data-target='bk-save' hidden><span class='count'>2 of 3</span><h3><svg class='ic'><use href='#i-upload'/></svg>Back up</h3><p>Tap <b>Back up</b> to keep a copy of your notes. The first time, pick <b>Google Drive</b> and sign in. After that it&#8217;s one tap.</p></div>
+      <div class='sgc-step' data-target='bk-load' hidden><span class='count'>3 of 3</span><h3><svg class='ic'><use href='#i-download'/></svg>Import on your other device</h3><p>On your other phone or computer, open this website, tap <b>Import</b>, then <b>Google Drive</b>. Your notes appear.</p></div>
       <div class='sgc-coach-foot'>
         <button type='button' class='sgc-btn rip sp' id='coach-close'>Close</button>
         <button type='button' class='sgc-btn rip' id='coach-back'>Back</button>

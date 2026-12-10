@@ -514,53 +514,192 @@
     updateBackup();
   });
 
-  /* ---- backup reminder, Back up, Import ---- */
+  /* ---- backup: reminder bar, destination chooser, Google Drive, iCloud, file ---- */
   const DAY = 864e5;
+  const GOOGLE_CLIENT_ID = '559260781320-s56se8o4gp9gm5p959ev2pve3hbjj08g.apps.googleusercontent.com';
+  const DRIVE_NAME = 'SG Clinics notes backup.json';
+  const DEST_LABEL = { gdrive: 'Google Drive', icloud: 'iCloud Drive', file: 'a file' };
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  const getDest = () => { const d = lsGet('sgc-bk-dest'); return DEST_LABEL[d] ? d : null; };
+  const isTouch = () => matchMedia('(pointer: coarse)').matches;
+  const isApple = () => /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
+  const bkMsg = (t, kind) => { const m = $('bk-msg'); m.textContent = t; m.dataset.kind = kind || ''; };
+  const stamp = () => { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); };
+  const backupBody = () => JSON.stringify(SGCStore.exportData(), null, 1);
+
   function updateBackup() {
     const bar = $('backup'); if (!bar) return;
-    const n = SGCStore.pending(), last = SGCStore.lastBackup(), old = SGCStore.oldestPending();
+    const n = SGCStore.pending(), last = SGCStore.lastBackup(), old = SGCStore.oldestPending(), dest = getDest();
     const late = n > 0 && old && Date.now() - Date.parse(old) > 3 * DAY;
     bar.classList.toggle('due', n > 0); bar.classList.toggle('late', !!late);
     $('bk-title').textContent = n > 0 ? (n === 1 ? '1 change not backed up' : n + ' changes not backed up') : last ? 'All backed up' : SGCStore.hasAny() ? 'Saved on this device only' : 'Notes stay on this device';
+    const where = dest ? 'Backs up to ' + DEST_LABEL[dest] + '.' : '';
     $('bk-sub').textContent = n > 0
-      ? (late ? 'Over 3 days old. Back up to iCloud Drive or Google Drive so you don’t lose them.' : 'Back up to iCloud Drive or Google Drive, then Import on your other device.')
-      : last ? 'Last backup ' + when(last) + '. Import it on your other device.' : 'Nothing is uploaded. Use Back up and Import to move notes between devices.';
+      ? (late ? 'Over 3 days old. Tap Back up so you don’t lose them.' : 'Tap Back up to keep a copy safe. ' + where)
+      : last ? 'Last backup ' + when(last) + '. ' + where : 'Nothing is uploaded unless you tap Back up.';
+    $('bk-change').hidden = !dest;
   }
-  const stamp = () => { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); };
-  const bkMsg = (t) => { $('bk-msg').textContent = t; };
-  $('bk-save').addEventListener('click', async (ev) => {
-    pop(ev.currentTarget);
-    if (noteT) saveNote();
-    const body = JSON.stringify(SGCStore.exportData(), null, 1);
-    const name = 'clinic-notes-backup-' + stamp() + '.json';
-    let file = null; try { file = new File([body], name, { type: 'application/json' }); } catch (e) {}
-    const touch = matchMedia('(pointer: coarse)').matches;
-    if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Clinic notes backup' }); SGCStore.markBackedUp(); bkMsg('Backed up. Saved as ' + name + '.'); return; }
-      catch (e) { if (e && e.name === 'AbortError') { bkMsg('Backup cancelled.'); return; } }
+
+  /* chooser sheet (shared by Back up and Import) */
+  const pick = $('pick');
+  let pickMode = 'save';
+  function openPick(mode) {
+    pickMode = mode;
+    $('pick-title').textContent = mode === 'save' ? 'Where should we save your backup?' : 'Where is your backup?';
+    $('pick-sub').textContent = mode === 'save' ? 'We’ll remember your choice, so next time it’s one tap.' : 'Your notes from the backup are added to this device. If a clinic has notes in both, the newer one is kept.';
+    $('pick-gd-sub').textContent = mode === 'save' ? 'Easiest. Sign in once, then it’s one tap. Saved in your own Drive.' : 'Finds your newest backup by itself.';
+    $('pick-ic-sub').textContent = mode === 'save' ? 'We’ll show you where to tap. Takes a few taps each time.' : 'Pick the backup file from iCloud Drive.';
+    $('pick-fl-t').textContent = mode === 'save' ? 'Save a file myself' : 'Choose a file';
+    $('pick-fl-sub').textContent = mode === 'save' ? 'Saves to Downloads. You move it where you like.' : 'From Downloads, Google Drive or anywhere else.';
+    $('pick-guide').hidden = true; $('pick-opts').hidden = false;
+    pick.hidden = false; requestAnimationFrame(() => pick.classList.add('in'));
+    if (mode === 'save' || getDest() === 'gdrive') loadGis();
+  }
+  function closePick() { pick.classList.remove('in'); setTimeout(() => { pick.hidden = true; }, anim() ? 300 : 0); }
+  $('pick-close').addEventListener('click', closePick);
+  $('pick-scrim').addEventListener('click', closePick);
+
+  /* Google Drive (only files this site creates; scope drive.file) */
+  let gisP = null, tokenClient = null, token = null, tokenExp = 0, tokenWait = null;
+  function loadGis() {
+    if (gisP) return gisP;
+    gisP = new Promise((res, rej) => {
+      if (window.google && google.accounts && google.accounts.oauth2) return res();
+      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = () => res(); s.onerror = () => { gisP = null; rej(new Error('Couldn’t reach Google. Check your internet.')); };
+      document.head.append(s);
+    });
+    return gisP;
+  }
+  function getToken() {
+    if (token && Date.now() < tokenExp - 60e3) return Promise.resolve(token);
+    if (!(window.google && google.accounts && google.accounts.oauth2)) return Promise.reject(new Error('Google is still loading. Tap again in a second.'));
+    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: (r) => { const w = tokenWait; tokenWait = null; if (!w) return; if (r.error) w.rej(new Error(r.error === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in didn’t finish.')); else { token = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000; lsSet('sgc-gd-linked', '1'); w.res(token); } },
+      error_callback: (e) => { const w = tokenWait; tokenWait = null; if (w) w.rej(new Error(e && e.type === 'popup_closed' ? 'Google sign-in was closed before it finished.' : 'Google sign-in was blocked. Allow pop-ups for this site and try again.')); }
+    });
+    return new Promise((res, rej) => { tokenWait = { res, rej }; tokenClient.requestAccessToken({ prompt: lsGet('sgc-gd-linked') ? '' : 'consent' }); });
+  }
+  async function gd(path, opt) {
+    const t = await getToken();
+    const r = await fetch('https://www.googleapis.com' + path, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + t }, (opt && opt.headers) || {}) }));
+    if (r.status === 401) { token = null; throw new Error('Google sign-in expired. Tap again.'); }
+    if (!r.ok) throw new Error('Google Drive said no (' + r.status + '). Try again in a moment.');
+    return r;
+  }
+  async function gdFind() {
+    const q = encodeURIComponent("name = '" + DRIVE_NAME + "' and trashed = false");
+    const r = await gd('/drive/v3/files?q=' + q + '&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)&spaces=drive');
+    const j = await r.json(); return (j.files || [])[0] || null;
+  }
+  async function gdPull(f) { const r = await gd('/drive/v3/files/' + f.id + '?alt=media'); return SGCStore.importData(await r.json()); }
+  async function gdBackup() {
+    const f = await gdFind();
+    if (f) { try { await gdPull(f); } catch (e) { if (!/not a backup/.test(e.message)) throw e; } }
+    const body = backupBody();
+    if (f) await gd('/upload/drive/v3/files/' + f.id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+    else {
+      const b = 'sgc' + Math.random().toString(36).slice(2);
+      const meta = { name: DRIVE_NAME, mimeType: 'application/json', description: 'Backup of your private clinic notes from SG Aesthetic & Joint Clinics. Open the website and tap Import to restore.' };
+      await gd('/upload/drive/v3/files?uploadType=multipart', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--' });
     }
-    try {
-      const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      SGCStore.markBackedUp();
-      bkMsg('Saved ' + name + ' to your Downloads. Move it to iCloud Drive or Google Drive to use on another device.');
-    } catch (e) { bkMsg('Couldn’t make the backup file in this browser.'); }
+    SGCStore.markBackedUp(); afterImport();
+    bkMsg('Backed up to your Google Drive. The file is called “' + DRIVE_NAME.replace('.json', '') + '”.', 'ok');
+  }
+  async function gdRestore() {
+    const f = await gdFind();
+    if (!f) { bkMsg('No backup found in this Google Drive yet. On your other device, tap Back up and choose Google Drive first.', 'warn'); return; }
+    reportImport(await gdPull(f), 'Google Drive (saved ' + when(f.modifiedTime) + ')');
+  }
+
+  /* iCloud Drive: share sheet on phones, chosen folder on Chrome/Edge computers, else download */
+  const idb = (fn) => new Promise((res, rej) => { try { const o = indexedDB.open('sgc', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onsuccess = () => { const tx = o.result.transaction('kv', 'readwrite'); const st = tx.objectStore('kv'); const q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; o.onerror = () => rej(o.error); } catch (e) { rej(e); } });
+  const canShareFile = () => { try { return isTouch() && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] }); } catch (e) { return false; } };
+  function download(name, body) {
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function showGuide(steps, btnText) {
+    $('pick-opts').hidden = true; $('pick-guide').hidden = false;
+    $('pick-steps').replaceChildren(...steps.map((t) => { const li = el('li'); li.innerHTML = t; return li; }));
+    $('pick-go').textContent = btnText;
+    pick.hidden = false; requestAnimationFrame(() => pick.classList.add('in'));
+  }
+  let guideAct = null;
+  $('pick-go').addEventListener('click', async () => { const f = guideAct; guideAct = null; closePick(); if (f) await run(f); });
+  $('pick-back').addEventListener('click', () => { $('pick-guide').hidden = true; $('pick-opts').hidden = false; });
+  async function icloudSave() {
+    const name = 'clinic-notes-backup-' + stamp() + '.json';
+    if (canShareFile()) {
+      showGuide(['Tap <b>Open save menu</b> below.', 'In the menu that slides up, tap <b>Save to Files</b>.', 'Tap <b>iCloud Drive</b>, then <b>Save</b>.'], 'Open save menu');
+      guideAct = async () => {
+        try { await navigator.share({ files: [new File([backupBody()], name, { type: 'application/json' })], title: 'Clinic notes backup' }); SGCStore.markBackedUp(); bkMsg('Backed up. Saved as ' + name + '.', 'ok'); }
+        catch (e) { bkMsg(e && e.name === 'AbortError' ? 'Backup cancelled. Nothing was saved.' : 'Couldn’t open the save menu. Try “Save a file myself”.', 'warn'); }
+      };
+      return;
+    }
+    if (window.showDirectoryPicker) {
+      let dir = null; try { dir = await idb((s) => s.get('icloud-dir')); } catch (e) {}
+      if (dir && (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') dir = null;
+      if (!dir) {
+        bkMsg('Pick your iCloud Drive folder (or any folder). We’ll save there every time after this.');
+        try { dir = await window.showDirectoryPicker({ id: 'sgc-icloud', mode: 'readwrite', startIn: 'documents' }); } catch (e) { bkMsg('No folder picked. Nothing was saved.', 'warn'); return; }
+        try { await idb((s) => s.put(dir, 'icloud-dir')); } catch (e) {}
+      }
+      const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(backupBody()); await w.close();
+      SGCStore.markBackedUp(); bkMsg('Backed up to the “' + dir.name + '” folder as ' + name + '.', 'ok'); return;
+    }
+    download(name, backupBody()); SGCStore.markBackedUp();
+    bkMsg(isApple() ? 'Saved ' + name + ' to Downloads. In Finder, drag it into iCloud Drive to use it on your phone.' : 'Saved ' + name + ' to Downloads. Move it into your iCloud Drive folder to use it on your phone.', 'ok');
+  }
+  function fileSave() {
+    const name = 'clinic-notes-backup-' + stamp() + '.json';
+    download(name, backupBody()); SGCStore.markBackedUp();
+    bkMsg('Saved ' + name + ' to your Downloads folder.', 'ok');
+  }
+  function afterImport() { refreshNotes(); S.animNext = false; redrawDir(); if (!modal.hidden) showNote(); updateBackup(); }
+  function reportImport(r, from) {
+    afterImport();
+    const parts = [];
+    if (r.notes) parts.push(r.notes + (r.notes === 1 ? ' note' : ' notes'));
+    if (r.marks) parts.push(r.marks + (r.marks === 1 ? ' client mark' : ' client marks'));
+    bkMsg(parts.length ? 'Restored ' + parts.join(' and ') + ' from ' + from + '.' + (r.kept ? ' Kept ' + r.kept + ' newer ones already here.' : '') : 'You’re up to date. Nothing newer in ' + from + '.', 'ok');
+  }
+
+  async function run(fn) {
+    const bs = [$('bk-save'), $('bk-load')]; bs.forEach((b) => { b.disabled = true; });
+    $('backup').classList.add('busy');
+    try { if (noteT) saveNote(); await fn(); }
+    catch (e) { console.error(e); bkMsg((e && e.message && e.message.length < 160) ? e.message : 'Something went wrong. Please try again.', 'warn'); }
+    finally { bs.forEach((b) => { b.disabled = false; }); $('backup').classList.remove('busy'); updateBackup(); }
+  }
+  function doSave(dest) {
+    lsSet('sgc-bk-dest', dest); updateBackup();
+    if (dest === 'gdrive') { bkMsg('Saving to Google Drive…'); return run(gdBackup); }
+    if (dest === 'icloud') return run(icloudSave);
+    return run(async () => fileSave());
+  }
+  function doLoad(src) {
+    if (src === 'gdrive') { bkMsg('Looking in Google Drive…'); return run(gdRestore); }
+    $('bk-file').value = ''; $('bk-file').click();
+  }
+  for (const b of pick.querySelectorAll('[data-dest]')) b.addEventListener('click', () => {
+    const d = b.dataset.dest;
+    if (pickMode === 'save') { if (d !== 'icloud' || !canShareFile()) closePick(); doSave(d); }
+    else { closePick(); doLoad(d); }
   });
-  $('bk-load').addEventListener('click', (ev) => { pop(ev.currentTarget); $('bk-file').value = ''; $('bk-file').click(); });
+  $('bk-save').addEventListener('click', (ev) => { pop(ev.currentTarget); const d = getDest(); if (d) doSave(d); else openPick('save'); });
+  $('bk-load').addEventListener('click', (ev) => { pop(ev.currentTarget); openPick('load'); });
+  $('bk-change').addEventListener('click', (ev) => { ev.preventDefault(); openPick('save'); });
   $('bk-file').addEventListener('change', async (ev) => {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
-    try {
-      if (f.size > 5e6) throw new Error('too big');
-      const r = SGCStore.importData(JSON.parse(await f.text()));
-      refreshNotes(); S.animNext = false; redrawDir();
-      if (!modal.hidden) showNote();
-      const parts = [];
-      if (r.notes) parts.push(r.notes + (r.notes === 1 ? ' note' : ' notes'));
-      if (r.marks) parts.push(r.marks + (r.marks === 1 ? ' client mark' : ' client marks'));
-      bkMsg(parts.length ? 'Imported ' + parts.join(' and ') + '.' + (r.kept ? ' Kept ' + r.kept + ' newer ones already here.' : '') : 'Nothing new in that file; this device already has the latest.');
-    } catch (e) { bkMsg('That file isn’t a clinic notes backup. Pick a file named clinic-notes-backup-….json.'); }
+    try { if (f.size > 5e6) throw new Error('too big'); reportImport(SGCStore.importData(JSON.parse(await f.text())), 'that file'); }
+    catch (e) { bkMsg('That file isn’t a clinic notes backup. Pick a file named clinic-notes-backup-….json.', 'warn'); }
   });
+  if (getDest() === 'gdrive') loadGis().catch(() => {});
   updateBackup();
 
   /* ---- Add to Home Screen tip (iPhone/iPad Safari) ---- */

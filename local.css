@@ -62,3 +62,33 @@ body { margin: 0; background: #F2F2F7; }
 .hp-show { justify-self: center; padding: .7em 1.2em; font-size: .92em; }
 .sgc-step p b { color: var(--label); }
 .hp-dev button[aria-pressed='true'] { background: var(--tint); color: #fff; box-shadow: none; }
+
+/* backup destination chooser */
+.sgc-backup .bk-t a { font-size: .72em; justify-self: start; margin-top: 1px; }
+.sgc-backup.busy { opacity: .7; }
+.sgc-backup.busy .bk-ic { animation: sgcSk .7s ease-in-out infinite alternate; }
+#bk-msg[data-kind='ok'] { color: var(--ok); }
+#bk-msg[data-kind='warn'] { color: var(--warn); }
+.sgc-pick .sgc-help-card { width: min(460px, 100%); }
+.pk-opts, .pk-guide { display: grid; gap: 10px; }
+.pk-opts[hidden], .pk-guide[hidden] { display: none; }
+.pk-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: .5px solid var(--sep); background: var(--card); border-radius: 16px; padding: 14px; transition: transform .2s var(--spring), border-color .2s; }
+.pk-opt:hover { border-color: var(--tint); }
+.pk-opt:active { transform: scale(.98); }
+.pk-opt > span { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.pk-opt b { font-size: 1em; }
+.pk-opt small { font-size: .8em; color: var(--label2); line-height: 1.35; }
+.pk-rec { font-style: normal; font-size: .68em; font-weight: 700; color: #fff; background: var(--ok); padding: .15em .5em; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+.pk-ic { width: 2.2em; height: 2.2em; padding: .45em; border-radius: 12px; color: #fff; flex: none; }
+.pk-ic.gd { background: linear-gradient(135deg, #1FA463, #4285F4 60%, #FFC107); }
+.pk-ic.ic2 { background: linear-gradient(135deg, #5AC8FA, #3478F6); }
+.pk-ic.fl { background: var(--label3); }
+.pk-chev { color: var(--label3); }
+.pk-guide ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 1em; }
+.pk-guide li::marker { color: var(--tint); font-weight: 700; }
+.pk-go { padding: .75em 1em; font-size: 1em; }
+.pk-guide .sgc-link-btn { justify-self: center; }
+.hp-more { font-size: .9em; }
+.hp-more summary { cursor: pointer; color: var(--tint); font-weight: 600; }
+.hp-more ol { margin-top: 6px !important; }
+.pk-h { display: flex; align-items: center; gap: 6px; } .pk-h .pk-rec { margin: 0; }
