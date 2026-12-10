@@ -758,13 +758,28 @@
     $('coach-next').focus({ preventScroll: true });
   }
   function endTour() { ci = -1; coach.hidden = true; placeT.forEach(clearTimeout); $('help-btn').focus({ preventScroll: true }); }
-  $('help-btn').addEventListener('click', () => { setSheet(false); closeModal(); pop($('help-btn')); coach.hidden = false; ci = -1; show(0); });
+  /* help panel: saving and backing up notes */
+  const help = $('help');
+  const setDev = (d) => {
+    for (const b of help.querySelectorAll('#help-dev button')) b.setAttribute('aria-pressed', b.dataset.dev === d ? 'true' : 'false');
+    for (const e of help.querySelectorAll('.hp-sec [data-dev]')) e.hidden = e.dataset.dev !== d;
+  };
+  const guessDev = () => { const ua = navigator.userAgent; if (/iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iphone'; if (/Android/i.test(ua)) return 'android'; return 'computer'; };
+  setDev(guessDev());
+  for (const b of help.querySelectorAll('#help-dev button')) b.addEventListener('click', () => { pop(b); setDev(b.dataset.dev); });
+  const openHelp = () => { setSheet(false); closeModal(); pop($('help-btn')); help.hidden = false; $('help-card').scrollTop = 0; requestAnimationFrame(() => help.classList.add('in')); $('help-close').focus({ preventScroll: true }); };
+  const closeHelp = (back) => { if (help.hidden) return; help.classList.remove('in'); setTimeout(() => { help.hidden = true; }, anim() ? 300 : 0); if (back !== false) $('help-btn').focus({ preventScroll: true }); };
+  $('help-btn').addEventListener('click', openHelp);
+  $('help-close').addEventListener('click', () => closeHelp());
+  $('help-scrim').addEventListener('click', () => closeHelp());
+  $('help-tour').addEventListener('click', () => { closeHelp(false); coach.hidden = false; ci = -1; show(0); });
   $('coach-next').addEventListener('click', () => show(ci + 1));
   $('coach-back').addEventListener('click', () => show(ci - 1));
   $('coach-close').addEventListener('click', endTour);
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape' && ev.target && ev.target.closest && ev.target.closest('textarea, input')) return;
-    if (ev.key === 'Escape') { if (ci >= 0) endTour(); else if (!modal.hidden) closeModal(); else if (sheet.classList.contains('show')) setSheet(false); return; }
+    if (ev.key === 'Escape') { if (!help.hidden) closeHelp(); else if (ci >= 0) endTour(); else if (!modal.hidden) closeModal(); else if (sheet.classList.contains('show')) setSheet(false); return; }
+    if (!help.hidden) return;
     if (ci >= 0) { if (ev.key === 'ArrowRight') show(ci + 1); if (ev.key === 'ArrowLeft' && ci > 0) show(ci - 1); return; }
     if (!modal.hidden) { if (ev.key === 'ArrowRight') step(1); if (ev.key === 'ArrowLeft') step(-1); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('svg [data-filter]')) { ev.preventDefault(); const a = ev.target.closest('[data-filter]').dataset.filter; selectArea(S.area === a ? '' : a, true); }

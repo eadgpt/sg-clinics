@@ -84,7 +84,7 @@
           <input type='search' id='clinic-search' placeholder='Clinic, doctor, treatment or mall' aria-label='Search clinic, doctor, treatment or mall' autocomplete='off'>
           <button type='button' class='sgc-clear' id='search-clear' aria-label='Clear search' hidden><svg class='ic'><use href='#i-x'/></svg></button>
         </label>
-        <button type='button' class='sgc-icon-btn rip' id='help-btn' aria-label='Open help guide'><svg class='ic'><use href='#i-help'/></svg></button>
+        <button type='button' class='sgc-icon-btn rip' id='help-btn' aria-label='Help: saving and backing up your notes'><svg class='ic'><use href='#i-help'/></svg></button>
         <button type='button' class='sgc-icon-btn rip' id='settings-btn' aria-label='Settings' aria-expanded='false' aria-controls='settings'><svg class='ic'><use href='#i-sliders'/></svg></button>
       </div>
       <div class='sgc-chips' id='area-chips' role='toolbar' aria-label='Filter by area'>
@@ -261,25 +261,119 @@
     </div>
   </div>
 
+  <div class='sgc-help' id='help' hidden role='dialog' aria-modal='true' aria-labelledby='help-title'>
+    <div class='sgc-help-scrim' id='help-scrim'></div>
+    <div class='sgc-help-card' id='help-card'>
+      <div class='sgc-help-top'>
+        <h2 id='help-title'>Keeping your notes safe</h2>
+        <button type='button' class='sgc-btn rip' id='help-close'>Done</button>
+      </div>
+      <div class='sgc-help-body'>
+        <div class='hp-key'>
+          <p><b>Your notes stay on this phone or computer.</b> Anything you type in <b>My notes</b>, and your <b>Client</b> / <b>Not yet</b> marks, are saved here only. They are not sent anywhere, and nobody else can see them.</p>
+          <p><b>Your phone and computer don&#8217;t share notes by themselves.</b> To have the same notes on both, make a <b>backup file</b> on one and open it on the other. It&#8217;s like saving a photo and sending it to yourself.</p>
+        </div>
+
+        <p class='hp-ask'>Which are you using right now?</p>
+        <div class='sgc-seg full hp-dev' id='help-dev' role='group' aria-label='Your device'>
+          <button type='button' data-dev='iphone' aria-pressed='true'>iPhone / iPad</button>
+          <button type='button' data-dev='android' aria-pressed='false'>Android</button>
+          <button type='button' data-dev='computer' aria-pressed='false'>Computer</button>
+        </div>
+
+        <section class='hp-sec'>
+          <h3><span class='hp-n'>1</span>Write a note</h3>
+          <ol>
+            <li>Tap any clinic&#8217;s name in the list.</li>
+            <li>Scroll to the bottom of the card that opens, to <b>My notes</b>.</li>
+            <li>Type your note. It saves by itself. You&#8217;ll see <i>&#8220;Saved on this device&#8221;</i>.</li>
+          </ol>
+        </section>
+
+        <section class='hp-sec'>
+          <h3><span class='hp-n'>2</span>Back up your notes</h3>
+          <p class='hp-why'>Do this after adding notes. The box under <b>My accounts</b> turns blue when you have notes that aren&#8217;t backed up, and orange after 3 days.</p>
+          <ol data-dev='iphone'>
+            <li>Near the top, under <b>My accounts</b>, tap the blue <b>Back up</b> button.</li>
+            <li>A menu slides up. Tap <b>Save to Files</b>.</li>
+            <li>Choose <b>iCloud Drive</b>, then tap <b>Save</b>. Done.</li>
+          </ol>
+          <ol data-dev='android' hidden>
+            <li>Near the top, under <b>My accounts</b>, tap the blue <b>Back up</b> button.</li>
+            <li>A menu slides up. Tap <b>Drive</b> (Google Drive).</li>
+            <li>Tap <b>Save</b>. Done.</li>
+          </ol>
+          <ol data-dev='computer' hidden>
+            <li>Under <b>My accounts</b>, click <b>Back up</b>.</li>
+            <li>A file called <b>clinic-notes-backup-</b><i>(today&#8217;s date)</i> is saved in your <b>Downloads</b> folder.</li>
+            <li>To use it on your phone, put that file in <b>iCloud Drive</b> (drag it into iCloud Drive in Finder) or <b>Google Drive</b> (upload it at drive.google.com).</li>
+          </ol>
+        </section>
+
+        <section class='hp-sec'>
+          <h3><span class='hp-n'>3</span>Open your notes on another device</h3>
+          <ol data-dev='iphone'>
+            <li>On the other device, open this same website.</li>
+            <li>Under <b>My accounts</b>, tap <b>Import</b>.</li>
+            <li>Tap <b>Browse</b>, open <b>iCloud Drive</b>, and tap the newest <b>clinic-notes-backup</b> file.</li>
+          </ol>
+          <ol data-dev='android' hidden>
+            <li>On the other device, open this same website.</li>
+            <li>Under <b>My accounts</b>, tap <b>Import</b>.</li>
+            <li>Open <b>Drive</b> (or <b>Downloads</b>) and tap the newest <b>clinic-notes-backup</b> file.</li>
+          </ol>
+          <ol data-dev='computer' hidden>
+            <li>On the other device, open this same website.</li>
+            <li>Under <b>My accounts</b>, click <b>Import</b>.</li>
+            <li>Choose the newest <b>clinic-notes-backup</b> file (check Downloads, iCloud Drive or Google Drive).</li>
+          </ol>
+          <p class='hp-why'>Notes already on that device are kept. If the same clinic has a note on both, the newer one is kept.</p>
+        </section>
+
+        <section class='hp-sec hp-warn'>
+          <h3><span class='hp-n'>!</span>Don&#8217;t lose your notes</h3>
+          <div data-dev='iphone'>
+            <p><b>Add this website to your Home Screen</b>, then always open it from that icon. If you only use it in Safari, Safari may delete your notes when you haven&#8217;t visited for a week.</p>
+            <ol>
+              <li>In Safari, tap the <b>Share</b> button (a square with an arrow pointing up).</li>
+              <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+            </ol>
+            <p>The Home Screen icon keeps its own notes, separate from Safari. If you already wrote notes in Safari: tap <b>Back up</b> in Safari first, then open the new icon and tap <b>Import</b>.</p>
+          </div>
+          <div data-dev='android' hidden>
+            <p>Use the same browser every time (for example, always Chrome). If you clear Chrome&#8217;s browsing data, your notes are deleted too, so back up first.</p>
+            <p>Optional: tap Chrome&#8217;s <b>&#8942;</b> menu, then <b>Add to Home screen</b>, to open it like an app.</p>
+          </div>
+          <div data-dev='computer' hidden>
+            <p>Use the same browser every time (for example, always Chrome or always Safari). Each browser keeps its own notes.</p>
+            <p>Clearing your browsing history or &#8220;site data&#8221; deletes your notes too, so back up first.</p>
+          </div>
+        </section>
+
+        <section class='hp-sec'>
+          <h3><span class='hp-n'>?</span>Common questions</h3>
+          <dl class='hp-faq'>
+            <dt>I got a new phone, or my notes disappeared.</dt><dd>Open this website, tap <b>Import</b>, and choose your newest backup file.</dd>
+            <dt>Can anyone else see my notes?</dt><dd>No. They are only on your device and in the backup files you save yourself.</dd>
+            <dt>How often should I back up?</dt><dd>Whenever the box under My accounts turns blue, or at least once a week.</dd>
+            <dt>I have lots of backup files. Which one do I use?</dt><dd>The newest one. The date and time are in the file name.</dd>
+          </dl>
+        </section>
+
+        <button type='button' class='sgc-btn primary rip hp-show' id='help-tour'>Show me where these buttons are</button>
+      </div>
+    </div>
+  </div>
+
   <div class='sgc-coach' id='coach' hidden role='dialog' aria-label='Help guide'>
     <div class='sgc-coach-catch'></div>
     <div class='sgc-spot' id='coach-spot'></div>
     <div class='sgc-bubble' id='coach-bubble'>
       <svg class='sgc-arrow up' id='arrow-up' viewBox='0 0 30 44' aria-hidden='true'><path d='M15 42V5M5 15L15 5l10 10'/></svg>
       <svg class='sgc-arrow down' id='arrow-down' viewBox='0 0 30 44' aria-hidden='true' hidden><path d='M15 42V5M5 15L15 5l10 10'/></svg>
-      <div class='sgc-step' data-target='search-box'><span class='count'>1 of 13</span><h3><svg class='ic'><use href='#i-search'/></svg>Search</h3><p>Type a clinic, doctor, treatment or mall. The list filters as you type; tap &#215; to clear.</p></div>
-      <div class='sgc-step' data-target='area-chips' hidden><span class='count'>2 of 13</span><h3><svg class='ic'><use href='#i-pin'/></svg>Filter by area</h3><p>Tap an area to show only its clinics. Swipe sideways for more; tap All to see everything again.</p></div>
-      <div class='sgc-step' data-target='accounts' hidden><span class='count'>3 of 13</span><h3><svg class='ic'><use href='#i-case'/></svg>My accounts</h3><p>How many clinics you&#8217;ve marked as your clients, not yet, or left unmarked. Tap a box to show only those clinics; tap again to show all. Marks and notes stay on this device: use Back up and Import to carry them to your phone or computer.</p></div>
-      <div class='sgc-step' data-target='settings-btn' hidden><span class='count'>4 of 13</span><h3><svg class='ic'><use href='#i-sliders'/></svg>Settings</h3><p>Light, Dark or Auto; Compact or Standard layout; animations and ambient effects on or off; text size.</p></div>
-      <div class='sgc-step' data-target='tiles' hidden><span class='count'>5 of 13</span><h3><svg class='ic'><use href='#i-building'/></svg>At a glance</h3><p>Totals for the whole list: clinics, doctors named, median years in business, clinics whose opening year isn&#8217;t published (so their age is blank), and joint &amp; physio clinics.</p></div>
-      <div class='sgc-step' data-target='chart-area' hidden><span class='count'>6 of 13</span><h3><svg class='ic'><use href='#i-map'/></svg>Map</h3><p>Bubbles sit on each area, sized by how many clinics it has. Tap a bubble or a name under the map to filter; tap again to clear.</p></div>
-      <div class='sgc-step' data-target='chart-years' hidden><span class='count'>7 of 13</span><h3><svg class='ic'><use href='#i-clock'/></svg>Longest-running</h3><p>Clinics ranked by years in business. Tap Show all for every clinic with a known founding year.</p></div>
-      <div class='sgc-step' data-target='cat-seg' hidden><span class='count'>8 of 13</span><h3><svg class='ic'><use href='#i-joint'/></svg>Clinic type</h3><p>Show all clinics, only aesthetic clinics, or only joint, physio &amp; QMR clinics. QMR sites carry a QMR badge; caveats are under Sources &amp; limits.</p></div>
-      <div class='sgc-step' data-target='dir-tools' hidden><span class='count'>9 of 13</span><h3><svg class='ic'><use href='#i-shelf'/></svg>Group the table</h3><p>Group clinics by area, by treatment, or by your account status. Long groups show the first few; tap Show all to open the rest.</p></div>
-      <div class='sgc-step' data-target='facets' hidden><span class='count'>10 of 13</span><h3><svg class='ic'><use href='#i-spark'/></svg>Treatment filters</h3><p>Treatments are split into Aesthetics and Joints &amp; physio (with QMR). Tap to narrow the list; picking several shows clinics offering all of them. The switch above them shows only aesthetic clinics, only joint, physio &amp; QMR clinics, or all.</p></div>
-      <div class='sgc-step' data-target='first-row' hidden><span class='count'>11 of 13</span><h3><svg class='ic'><use href='#i-case'/></svg>Client or not yet</h3><p>On each row, tap Client if your company services the clinic, or Not yet if not. Tap again to unmark. Tap a row for its full card, which has a private My notes box (kept only on this device; a blue dot marks clinics with notes).</p></div>
-      <div class='sgc-step' data-target='sort-seg' hidden><span class='count'>12 of 13</span><h3><svg class='ic'><use href='#i-list'/></svg>Sort</h3><p>Order clinics by years in business, or alphabetically.</p></div>
-      <div class='sgc-step' data-target='notes' hidden><span class='count'>13 of 13</span><h3><svg class='ic'><use href='#i-info'/></svg>Sources &amp; limits</h3><p>How the list was built and what to double-check before you book.</p></div>
+      <div class='sgc-step' data-target='first-row'><span class='count'>1 of 3</span><h3><svg class='ic'><use href='#i-note'/></svg>Write a note</h3><p>Tap any clinic&#8217;s name. Scroll to the bottom of the card that opens and type in <b>My notes</b>. It saves by itself.</p></div>
+      <div class='sgc-step' data-target='bk-save' hidden><span class='count'>2 of 3</span><h3><svg class='ic'><use href='#i-upload'/></svg>Back up</h3><p>Tap <b>Back up</b> to make a copy of your notes. On a phone, choose <b>Save to Files</b> (iPhone) or <b>Drive</b> (Android).</p></div>
+      <div class='sgc-step' data-target='bk-load' hidden><span class='count'>3 of 3</span><h3><svg class='ic'><use href='#i-download'/></svg>Import on your other device</h3><p>On your other phone or computer, open this website, tap <b>Import</b> and pick the backup file. Your notes appear.</p></div>
       <div class='sgc-coach-foot'>
         <button type='button' class='sgc-btn rip sp' id='coach-close'>Close</button>
         <button type='button' class='sgc-btn rip' id='coach-back'>Back</button>
